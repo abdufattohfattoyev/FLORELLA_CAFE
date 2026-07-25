@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load format_extras %}
 {% block title %}Buyurtma qabul qilindi — Florella Cafe{% endblock %}
 
 {% block content %}
@@ -148,7 +149,7 @@
                        overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.menu_item.name }}</span>
         </div>
         <span style="font-size:13px;font-weight:800;color:#ba0013;flex-shrink:0;margin-left:8px;">
-          {{ item.subtotal|floatformat:0 }} сўм
+          {{ item.subtotal|spaceformat }} сўм
         </span>
       </div>
       {% endfor %}
@@ -156,7 +157,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;
                   padding-top:14px;margin-top:2px;">
         <span style="font-size:14px;font-weight:700;color:#1a1c1f;">Jami to'lov</span>
-        <span style="font-size:22px;font-weight:900;color:#e31e24;">{{ order.total_price|floatformat:0 }} сўм</span>
+        <span style="font-size:22px;font-weight:900;color:#e31e24;">{{ order.total_price|spaceformat }} сўм</span>
       </div>
     </div>
 

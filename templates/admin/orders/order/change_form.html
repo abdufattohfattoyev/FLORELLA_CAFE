@@ -1,5 +1,5 @@
 {% extends "admin/change_form.html" %}
-{% load i18n l10n %}
+{% load i18n l10n format_extras %}
 
 {% block field_sets %}
 {% if original %}
@@ -177,12 +177,12 @@
               {{ item.menu_item.name }}
             </p>
             {% if item.price %}
-            <p style="margin:0;font-size:11px;color:#6c757d;">{{ item.price|floatformat:0 }} сўм / dona</p>
+            <p style="margin:0;font-size:11px;color:#6c757d;">{{ item.price|spaceformat }} сўм / dona</p>
             {% endif %}
           </div>
         </div>
         <span style="font-size:14px;font-weight:800;color:#e74c3c;flex-shrink:0;margin-left:12px;">
-          {{ item.subtotal|floatformat:0 }} сўм
+          {{ item.subtotal|spaceformat }} сўм
         </span>
       </div>
       {% endfor %}
@@ -192,7 +192,7 @@
                   padding:16px 0 4px;margin-top:8px;border-top:2px solid rgba(227,30,36,.3);">
         <span style="font-size:14px;font-weight:700;">Jami to'lov</span>
         <span style="font-size:22px;font-weight:900;color:#e74c3c;">
-          {{ original.total_price|floatformat:0 }} сўм
+          {{ original.total_price|spaceformat }} сўм
         </span>
       </div>
     </div>

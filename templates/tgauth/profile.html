@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load format_extras %}
 {% block title %}Profil — Florella Cafe{% endblock %}
 
 {% block content %}
@@ -353,7 +354,7 @@
           {% for item in order.items.all %}
           <div style="display:flex;justify-content:space-between;padding:3px 0;">
             <span style="font-size:12.5px;color:#5c5b5b;">{{ item.menu_item.name }} × {{ item.quantity }}</span>
-            <span style="font-size:12.5px;font-weight:700;color:#1a1c1f;">{{ item.subtotal|floatformat:0 }} сўм</span>
+            <span style="font-size:12.5px;font-weight:700;color:#1a1c1f;">{{ item.subtotal|spaceformat }} сўм</span>
           </div>
           {% endfor %}
         </div>
@@ -364,7 +365,7 @@
             {% if order.delivery_type == 'delivery' %}🛵 Yetkazib berish{% else %}🚶 Olib ketish{% endif %}
             · {% if order.payment_type == 'cash' %}💵 Naqt{% else %}💳 Karta{% endif %}
           </span>
-          <span style="font-size:15px;font-weight:800;color:#ba0013;">{{ order.total_price|floatformat:0 }} сўм</span>
+          <span style="font-size:15px;font-weight:800;color:#ba0013;">{{ order.total_price|spaceformat }} сўм</span>
         </div>
 
         {% if order.status == 'new' %}
