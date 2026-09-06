@@ -65,8 +65,10 @@ staticfiles/
 # SSL sertifikatlari va certbot
 certbot/
 
-# Media fayllar (ixtiyoriy — serverdagi media gitga kirmaydi)
-# media/
+# Media fayllar — serverdagi media gitga kirmaydi.
+# Yoqib qo'yildi: avtomatik yaratiladigan thumb/large nusxalar tasodifan
+# commit'ga tushib, repo hajmini yuzlab megabaytga shishirmasligi uchun.
+media/
 
 # Node
 node_modules/

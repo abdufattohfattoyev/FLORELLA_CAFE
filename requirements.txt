@@ -3,3 +3,4 @@ gunicorn
 python-dotenv
 Pillow
 django-jazzmin
+redis>=5.0

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load cache %}
 {% load format_extras %}
 {% block title %}Florella Cafe — Toshkentda sushi, rollar va pizza yetkazib berish | Menyu{% endblock %}
 
@@ -47,7 +48,7 @@
       <div id="heroSlider" style="position:relative;width:100%;height:100%;background:#111;">
         {% for item in hero_items %}
         <div class="hero-slide {% if forloop.first %}active{% endif %}"
-             style="background-image:url('{{ item.image.url }}');" data-idx="{{ forloop.counter0 }}">
+             style="background-image:url('{{ item.detail_image.url }}');" data-idx="{{ forloop.counter0 }}">
           <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.6) 0%,rgba(0,0,0,.1) 100%);
                       display:flex;flex-direction:column;justify-content:flex-end;padding:20px;">
             <span style="display:inline-block;background:#e31e24;color:#fff;font-size:10px;font-weight:700;
@@ -65,7 +66,7 @@
                       data-size-m="{{ item.size_m }}"
                       data-size-l="{{ item.size_l }}"
                       data-desc="{{ item.description }}"
-                      data-image="{{ item.image.url }}" data-category="{{ item.category.slug }}">
+                      data-image="{{ item.detail_image.url }}" data-category="{{ item.category.slug }}">
                 Буюртма бериш
               </button>
               <span style="color:#fff;font-weight:700;font-size:15px;">{{ item.price|spaceformat }} сўм</span>
@@ -122,7 +123,8 @@
         <div class="w-14 h-14 rounded-2xl flex items-center justify-center active:scale-95 transition-transform overflow-hidden"
              style="background:#ededf2;">
           {% if cat.image %}
-            <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="w-full h-full object-cover">
+            <img src="{{ cat.card_image.url }}" alt="{{ cat.name }}" class="w-full h-full object-cover"
+                 width="56" height="56" loading="lazy" decoding="async">
           {% else %}
             <span style="font-size:24px;">
               {% if cat.slug == 'rolllar' %}🍱
@@ -146,14 +148,16 @@
   {% if popular_items %}
   <section class="px-4" style="margin-top:24px;">
     <h3 style="font-size:18px;font-weight:700;color:#1a1c1f;margin-bottom:12px;">Хит сотувлар</h3>
+    {% cache menu_cache_ttl 'menu_popular' menu_version %}
     <div class="product-grid">
       {% for item in popular_items %}
       <div class="product-card flex flex-col overflow-hidden transition-all"
            style="background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.04);cursor:pointer;">
         <div class="relative" style="aspect-ratio:4/3;background:#f3f3f8;overflow:hidden;">
           {% if item.image %}
-            <img src="{{ item.image.url }}" alt="{{ item.name }}"
-                 class="w-full h-full object-cover" loading="eager">
+            <img src="{{ item.card_image.url }}" alt="{{ item.name }}"
+                 class="w-full h-full object-cover" decoding="async"
+                 loading="{% if forloop.counter <= 4 %}eager{% else %}lazy{% endif %}">
           {% else %}
             <div class="w-full h-full flex items-center justify-center" style="font-size:2.5rem;">
               {% if item.category.slug == 'rolllar' %}🍱
@@ -179,7 +183,7 @@
                     data-price-m="{{ item.price_m|floatformat:0 }}"
                     data-price-l="{{ item.price_l|floatformat:0 }}"
                     data-desc="{{ item.description }}"
-                    data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
+                    data-image="{% if item.image %}{{ item.detail_image.url }}{% endif %}"
                     data-category="{{ item.category.slug }}" aria-label="{{ item.name }}">
               <span class="material-symbols-outlined" style="font-size:18px;">add</span>
               <span style="font-size:13px;font-weight:700;">Қўшиш</span>
@@ -189,11 +193,15 @@
       </div>
       {% endfor %}
     </div>
+    {% endcache %}
   </section>
   {% endif %}
 
   <!-- ════ FULL MENU ════ -->
   <section id="menu" class="px-4" style="margin-top:20px;">
+    {# Menyu barcha mijozlar uchun bir xil — keshlanadi. Mijozga xos
+       ma'lumot (ism, telefon, manzil) base.html da, kesh tashqarisida. #}
+    {% cache menu_cache_ttl 'menu_full' menu_version %}
     {% if categories %}
       {% for cat in categories %}
       <div class="menu-section" data-section="{{ cat.slug }}" style="margin-bottom:32px;">
@@ -213,8 +221,7 @@
         <p style="font-size:12px;color:#5c5b5b;margin-bottom:10px;margin-top:-6px;">{{ cat.description }}</p>
         {% endif %}
         <div class="product-grid">
-          {% for item in cat.items.all %}
-          {% if item.is_available %}
+          {% for item in cat.available_items %}
           <div class="product-card flex flex-col overflow-hidden transition-all"
                style="background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.04);cursor:pointer;"
                data-item-id="{{ item.id }}">
@@ -224,8 +231,8 @@
                           font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;z-index:1;">⭐ Хит</div>
               {% endif %}
               {% if item.image %}
-                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-full object-cover"
-                     loading="{% if forloop.counter <= 8 %}eager{% else %}lazy{% endif %}">
+                <img src="{{ item.card_image.url }}" alt="{{ item.name }}" class="w-full h-full object-cover"
+                     decoding="async" loading="lazy">
               {% else %}
                 <div class="w-full h-full flex items-center justify-center" style="font-size:2.5rem;">
                   {% if cat.slug == 'rolllar' %}🍱
@@ -256,7 +263,7 @@
                         data-size-m="{{ item.size_m }}"
                         data-size-l="{{ item.size_l }}"
                         data-desc="{{ item.description }}"
-                        data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
+                        data-image="{% if item.image %}{{ item.detail_image.url }}{% endif %}"
                         data-category="{{ cat.slug }}" aria-label="{{ item.name }}">
                   <span class="material-symbols-outlined" style="font-size:18px;">add</span>
                   <span style="font-size:13px;font-weight:700;">Қўшиш</span>
@@ -264,7 +271,6 @@
               </div>
             </div>
           </div>
-          {% endif %}
           {% empty %}
           <p class="col-span-2" style="font-size:13px;color:#5c5b5b;text-align:center;padding:24px 0;">Яқинда қўшилади…</p>
           {% endfor %}
@@ -277,6 +283,7 @@
       <p style="font-weight:700;color:#5d3f3c;">Меню ҳали тўлдирилмаган</p>
     </div>
     {% endif %}
+    {% endcache %}
   </section>
 
   <!-- ════ ABOUT ════ -->

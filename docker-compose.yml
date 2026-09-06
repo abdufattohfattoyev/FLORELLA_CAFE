@@ -1,6 +1,26 @@
 version: '3.8'
 
 services:
+  # Kesh. Sayt uchun alohida Redis — boshqa loyihalarning keshi bilan
+  # aralashib ketmasligi va biri qayta ishga tushganda ikkinchisi
+  # ta'sirlanmasligi uchun.
+  redis:
+    image: redis:7-alpine
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save ""
+      --appendonly no
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - default
+
   florella:
     build: .
     entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
@@ -10,9 +30,15 @@ services:
       - ./db.sqlite3:/app/db.sqlite3
     env_file:
       - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - samsebweb_app-network
+      - default
 
   # Telegram login bot — long polling, sayt bilan birga ishga tushadi
   florella-bot:
@@ -23,11 +49,18 @@ services:
       - ./db.sqlite3:/app/db.sqlite3
     env_file:
       - .env
+    # Bot ham AYNAN shu Redis'ga ulanishi shart: aks holda bot orqali
+    # qilingan o'zgarish sayt keshini tozalamay qoladi va mijoz eski
+    # menyuni ko'rib turadi.
+    environment:
+      REDIS_URL: redis://redis:6379/0
     restart: unless-stopped
     depends_on:
       - florella
+      - redis
     networks:
       - samsebweb_app-network
+      - default
 
 networks:
   samsebweb_app-network:

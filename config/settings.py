@@ -100,6 +100,32 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# ─── Kesh (Redis) ───────────────────────────────────────────────────────────
+# REDIS_URL berilmasa mahalliy xotira keshiga tushadi — shu tufayli
+# dasturchi mashinasida Redis o'rnatish shart emas, sayt baribir ishlaydi.
+REDIS_URL = os.environ.get('REDIS_URL', '')
+
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+            'TIMEOUT': 60 * 60 * 6,
+            'KEY_PREFIX': 'florella',
+        }
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'florella-locmem',
+        }
+    }
+
+# Menyu sahifasi keshi. Menyu o'zgarganda menu.signals uni tozalaydi,
+# shuning uchun muddat uzun bo'lishi xavfsiz.
+MENU_CACHE_TTL = int(os.environ.get('MENU_CACHE_TTL', 60 * 60 * 6))
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ─── Telegram xabarnoma ─────────────────────────────────────────────────────
