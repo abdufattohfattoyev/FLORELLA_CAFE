@@ -199,8 +199,8 @@
 
   <!-- ════ FULL MENU ════ -->
   <section id="menu" class="px-4" style="margin-top:20px;">
-    {# Menyu barcha mijozlar uchun bir xil — keshlanadi. Mijozga xos
-       ma'lumot (ism, telefon, manzil) base.html da, kesh tashqarisida. #}
+    {# Menyu barcha mijozlar uchun bir xil — keshlanadi. #}
+    {# Mijozga xos ma'lumot (ism, telefon, manzil) base.html da, kesh tashqarisida. #}
     {% cache menu_cache_ttl 'menu_full' menu_version %}
     {% if categories %}
       {% for cat in categories %}
